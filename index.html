@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Punch Pals · Clock-In Sheet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <style>
+    :root{--bg:#fff4e8;--panel:#fff;--ink:#4a3b37;--mute:#9a8780;--pink:#ff8fa8;--mint:#6fd6b0;--sun:#ffc857;--line:#f0dfd0;--card:#fffdf6;--stamp:#e5484d;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+    @media (prefers-color-scheme:dark){:root{--bg:#2a2226;--panel:#372c31;--ink:#f6e9e2;--mute:#b8a39b;--line:#4d3d44;--card:#fff7e6;--stamp:#ff6b70}}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;min-height:100vh}
+    .wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+    h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+    .tabs{display:flex;gap:8px;margin:12px 0}
+    .tab{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+    .tab.on{background:var(--pink);border-color:var(--pink);color:#fff}
+    .panel{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px}
+    .clock{text-align:center;font-size:44px;font-weight:800;font-variant-numeric:tabular-nums}
+    .date{text-align:center;color:var(--mute);margin-bottom:10px}
+    input,select{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:11px 14px;width:100%}
+    input:focus,select:focus{outline:3px solid var(--sun);border-color:var(--sun)}
+    .status{text-align:center;margin:10px 0;font-weight:700;min-height:24px}
+    .btn{display:block;width:100%;border:0;border-radius:18px;padding:16px;font:inherit;font-size:19px;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s}
+    .btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+    .btn.in{background:var(--mint)}.btn.out{background:var(--pink)}.btn:disabled{opacity:.5}
+    .small{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+    .machine{position:relative;width:240px;margin:14px auto 8px}
+    .feed{position:relative;height:150px;overflow:hidden;margin:0 24px}
+    .card{position:absolute;left:0;right:0;top:0;height:150px;background:var(--card);border:2px solid #e6d3b3;border-radius:10px 10px 0 0;color:#4a3b37;text-align:center;padding:14px 8px 0;transform:translateY(-110%);transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+    .card.down{transform:translateY(0)}.card.up{transform:translateY(-110%);transition:transform .6s ease-in}
+    .card .nm{font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .card .lines{margin:8px 10px;height:30px;background:repeating-linear-gradient(#0000 0 9px,#e6d3b3 9px 10px)}
+    .stamp{position:absolute;left:50%;top:62px;transform:translateX(-50%) rotate(-7deg) scale(2.2);opacity:0;border:3px solid var(--stamp);color:var(--stamp);border-radius:8px;padding:2px 10px;font-weight:900;line-height:1.1;font-size:15px;white-space:nowrap;background:#fff8}
+    .stamp b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+    .stamp.hit{animation:hit .35s cubic-bezier(.2,1.6,.4,1) forwards}
+    @keyframes hit{to{transform:translateX(-50%) rotate(-7deg) scale(1);opacity:1}}
+    .face{position:relative;z-index:2;height:78px;background:var(--sun);border-radius:20px 20px 26px 26px;margin-top:-34px;padding-top:36px;box-shadow:0 6px 0 #e0a62f;text-align:center}
+    .face:before{content:"";position:absolute;left:14px;right:14px;top:-3px;height:10px;background:#7a5c1e;border-radius:6px}
+    .face .eyes{font-size:20px;letter-spacing:12px}
+    .machine.thunk{animation:thunk .3s}
+    @keyframes thunk{30%{transform:translateY(7px) scale(1.03,.97)}60%{transform:translateY(-2px)}}
+    .toast{text-align:center;font-weight:800;min-height:26px;color:var(--mint)}.toast.out{color:var(--pink)}.toast.err{color:var(--stamp)}
+    .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+    .chip{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+    .chip .t{font-weight:800}.chip .s{color:var(--mute);font-size:13px}
+    .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mint);margin-right:6px}
+    .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+    th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+    th{color:var(--mute);font-size:12px;text-transform:uppercase}
+    h2{font-size:16px;margin:18px 0 8px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .hide{display:none}.note{color:var(--mute);font-size:13px;text-align:center;margin-top:12px}
+    @media (prefers-reduced-motion:reduce){.card,.stamp.hit{transition:none;animation-duration:.01s}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🕒 Punch Pals</h1>
+    <p class="sub">Type your name, grab your card, and punch!</p>
+    <div class="tabs"><button class="tab on" id="tPunch">Punch Clock</button><button class="tab" id="tAdmin">Boss View 📋</button></div>
+
+    <div id="vPunch" class="panel">
+      <div class="clock" id="clock">--:--:--</div><div class="date" id="date"></div>
+      <div class="machine" id="machine">
+        <div class="feed"><div class="card" id="card"><div class="nm" id="cNm"></div><div class="lines"></div><div class="stamp" id="stamp"><span id="sWhat"></span><b id="sTime"></b></div></div></div>
+        <div class="face"><div class="eyes">• ᴗ •</div></div>
+      </div>
+      <div class="toast" id="toast"></div>
+      <input id="name" placeholder="Your name" maxlength="40" autocomplete="off" aria-label="Your name">
+      <div class="status" id="status"></div>
+      <button class="btn in" id="go" disabled>Enter your name</button>
+    </div>
+
+    <div id="vAdmin" class="panel hide">
+      <div id="pinBox">
+        <h2 style="margin-top:0">Boss PIN</h2>
+        <div class="row"><input id="pin" type="password" inputmode="numeric" placeholder="Enter PIN" style="max-width:200px" autocomplete="off"><button class="small" id="pinGo">Unlock</button></div>
+        <div class="toast err" id="pinErr"></div>
+      </div>
+      <div id="adminBody" class="hide">
+        <div class="row" style="justify-content:space-between"><h2 style="margin:0">Clocked in right now</h2><button class="small" id="refresh">↻ Refresh</button></div>
+        <div class="grid" id="whoIn" style="margin-top:8px"></div>
+        <h2>Hours this week (since Monday)</h2><div class="scroll"><table id="totals"></table></div>
+        <h2>Punch log</h2>
+        <div class="row" style="margin-bottom:8px"><select id="filter" style="max-width:220px"></select><button class="small" id="csv">Download CSV</button></div>
+        <div class="scroll"><table id="log"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyDGyq8XLQqpXLj_ZjIWf2zx4fDVsXL4ycnSUrC7pvREep74dnvV6xX4aBVDhThOC3-ag/exec';
+    const $=s=>document.querySelector(s);
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const key=n=>n.trim().replace(/\s+/g,' ').toLowerCase(), clean=n=>n.trim().replace(/\s+/g,' ');
+    const tm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}), dt=t=>new Date(t).toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+    const hrs=ms=>(ms/36e5).toFixed(2), wait=ms=>new Promise(r=>setTimeout(r,ms));
+    let punches=[],pin='',busy=false,lastSeen=null,statusTimer;
+    const configured=!/PASTE_YOUR/.test(API_URL);
+
+    async function api(body){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json()}
+    async function getStatus(n){const r=await fetch(API_URL+'?name='+encodeURIComponent(n));return r.json()}
+
+    function tick(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'});$('#date').textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}
+    tick();setInterval(tick,1000);
+    try{$('#name').value=localStorage.getItem('pp-name')||''}catch(e){}
+
+    function paintButton(){
+      const n=clean($('#name').value),b=$('#go');
+      if(!configured){b.disabled=true;b.textContent='Setup needed';$('#status').textContent='Add your Google Apps Script URL to this file.';return}
+      if(!n){b.disabled=true;b.className='btn in';b.textContent='Enter your name';$('#status').textContent='';return}
+      const isIn=lastSeen&&lastSeen.type==='in';
+      b.disabled=busy;b.className='btn '+(isIn?'out':'in');b.textContent=isIn?'Punch OUT 👋':'Punch IN ☀️';
+      $('#status').textContent=lastSeen===undefined?'Checking…':isIn?'You clocked in at '+tm(lastSeen.ts)+' on '+dt(lastSeen.ts):lastSeen?'Last punched out '+tm(lastSeen.ts)+' on '+dt(lastSeen.ts):'Welcome! This is your first punch.';
+    }
+    async function refreshStatus(){
+      const n=clean($('#name').value);if(!n||!configured){lastSeen=null;paintButton();return}
+      lastSeen=undefined;paintButton();
+      try{const r=await getStatus(n);if(clean($('#name').value)===n){lastSeen=r.last;paintButton()}}
+      catch(e){lastSeen=null;paintButton();$('#status').textContent='Can’t reach the time sheet. Check your connection.'}
+    }
+    $('#name').addEventListener('input',()=>{try{localStorage.setItem('pp-name',$('#name').value)}catch(e){};lastSeen=undefined;paintButton();clearTimeout(statusTimer);statusTimer=setTimeout(refreshStatus,450)});
+
+    $('#go').addEventListener('click',async()=>{
+      const name=clean($('#name').value);if(!name||busy)return;
+      busy=true;paintButton();
+      const c=$('#card'),s=$('#stamp'),m=$('#machine'),t=$('#toast');
+      t.className='toast';t.textContent='';$('#cNm').textContent=name;c.className='card';s.className='stamp';void c.offsetWidth;c.classList.add('down');
+      try{
+        const [r]=await Promise.all([api({action:'punch',name}),wait(850)]);
+        if(!r.ok)throw new Error(r.error);
+        $('#sWhat').textContent=r.type==='in'?'CLOCKED IN':'CLOCKED OUT';$('#sTime').textContent=tm(r.ts);
+        s.classList.add('hit');m.classList.remove('thunk');void m.offsetWidth;m.classList.add('thunk');
+        t.className='toast'+(r.type==='out'?' out':'');t.textContent=(r.type==='in'?'Punched in at ':'Punched out at ')+tm(r.ts)+' ✓';
+        lastSeen={type:r.type,ts:r.ts};
+        await wait(1450);c.className='card up';await wait(600);
+      }catch(e){c.className='card up';t.className='toast err';t.textContent='Oops, that didn’t save. Please try again!'}
+      busy=false;paintButton();
+    });
+
+    function buildShifts(){
+      const by={};[...punches].sort((a,b)=>a.ts-b.ts).forEach(p=>{(by[key(p.name)]??=[]).push(p)});const out=[];
+      Object.values(by).forEach(list=>{let open=null;list.forEach(p=>{if(p.type==='in'){if(open)out.push({name:open.name,inP:open});open=p}else{if(open){out.push({name:open.name,inP:open,outP:p});open=null}else out.push({name:p.name,outP:p})}});if(open)out.push({name:open.name,inP:open})});
+      return out.sort((a,b)=>(b.inP||b.outP).ts-(a.inP||a.outP).ts);
+    }
+    function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
+    function renderAdmin(){
+      const shifts=buildShifts(),now=Date.now(),ws=weekStart(),f=$('#filter'),cur=f.value;
+      const names=[...new Map(punches.map(p=>[key(p.name),p.name])).values()].sort((a,b)=>a.localeCompare(b));
+      f.innerHTML='<option value="">Everyone</option>'+names.map(n=>`<option value="${esc(key(n))}">${esc(n)}</option>`).join('');f.value=cur;
+      const open=shifts.filter(s=>s.inP&&!s.outP);
+      $('#whoIn').innerHTML=open.length?open.map(s=>`<div class="chip"><div class="t"><span class="dot"></span>${esc(s.name)}</div><div class="s">since ${tm(s.inP.ts)} (${hrs(now-s.inP.ts)} h)</div></div>`).join(''):'<div class="s" style="color:var(--mute)">Nobody is clocked in.</div>';
+      const tot={};shifts.forEach(s=>{if(!s.inP)return;const end=s.outP?s.outP.ts:now;if(end<ws)return;tot[s.name]=(tot[s.name]||0)+(end-Math.max(s.inP.ts,ws))});
+      const tr=Object.entries(tot).sort((a,b)=>b[1]-a[1]);
+      $('#totals').innerHTML='<tr><th>Name</th><th>Hours</th></tr>'+(tr.length?tr.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${hrs(v)}</td></tr>`).join(''):'<tr><td colspan="2" style="color:var(--mute)">No hours yet this week.</td></tr>');
+      const fk=f.value,list=punches.filter(p=>!fk||key(p.name)===fk).sort((a,b)=>b.ts-a.ts);
+      $('#log').innerHTML='<tr><th>Name</th><th>Date</th><th>Punch</th><th>Time</th><th></th></tr>'+(list.length?list.slice(0,300).map(p=>`<tr><td>${esc(p.name)}</td><td>${dt(p.ts)}</td><td>${p.type==='in'?'🟢 In':'🔴 Out'}</td><td>${tm(p.ts)}</td><td><button class="small" data-del="${esc(p.id)}" aria-label="Delete punch">✕</button></td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--mute)">No punches yet.</td></tr>');
+    }
+    async function loadLog(){const r=await api({action:'log',pin});if(!r.ok)throw new Error(r.error);punches=r.punches;renderAdmin()}
+    async function unlock(){
+      if(!configured){$('#pinErr').textContent='Add your Apps Script URL first.';return}
+      pin=$('#pin').value;$('#pinErr').textContent='';
+      try{await loadLog();$('#pinBox').classList.add('hide');$('#adminBody').classList.remove('hide')}
+      catch(e){pin='';$('#pinErr').textContent=/PIN/i.test(e.message)?'Wrong PIN, try again.':'Couldn’t load the log.'}
+    }
+    $('#pinGo').onclick=unlock;$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+    $('#refresh').onclick=()=>loadLog().catch(()=>{});
+    $('#filter').addEventListener('change',renderAdmin);
+    $('#log').addEventListener('click',async e=>{const id=e.target.dataset&&e.target.dataset.del;if(!id)return;if(e.target.dataset.sure!==id){e.target.dataset.sure=id;e.target.textContent='Sure?';setTimeout(()=>{if(e.target.isConnected){delete e.target.dataset.sure;e.target.textContent='✕'}},3000);return}try{await api({action:'delete',pin,id});await loadLog()}catch(err){}});
+    $('#csv').onclick=()=>{
+      const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=[['Name','Date','Clock In','Clock Out','Hours']];
+      buildShifts().reverse().forEach(s=>rows.push([s.name,new Date((s.inP||s.outP).ts).toLocaleDateString(),s.inP?tm(s.inP.ts):'',s.outP?tm(s.outP.ts):'',s.inP&&s.outP?hrs(s.outP.ts-s.inP.ts):'']));
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='timesheet.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+    };
+
+    function show(a){$('#vPunch').classList.toggle('hide',a);$('#vAdmin').classList.toggle('hide',!a);$('#tPunch').classList.toggle('on',!a);$('#tAdmin').classList.toggle('on',a)}
+    $('#tPunch').onclick=()=>show(false);$('#tAdmin').onclick=()=>show(true);
+    paintButton();if($('#name').value)refreshStatus();
+  </script>
+</body>
+</html>
